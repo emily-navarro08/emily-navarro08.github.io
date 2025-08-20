@@ -15,7 +15,7 @@
         }
         
         body {
-            background: linear-gradient(135deg, #EAAEC3 0%, #5F489D 100%);
+            background: linear-gradient(135deg, #e3b36b 0%, #1c4c94 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -252,7 +252,7 @@
 <body>
     <div class="login-container">
         <div class="login-header">
-            <img src="https://placehold.co/200x200" alt="Logo de la aplicación: un círculo con una silueta de usuario sobre un fondo degradado azul" />
+            <img src="https://www.shutterstock.com/image-vector/college-logo-design-template-vector-600nw-2553811015.jpg" alt="Logo de la aplicación: un círculo con una silueta de usuario sobre un fondo degradado azul" />
             <h1>Bienvenido</h1>
             <p>Ingresa tus credenciales para acceder</p>
         </div>
@@ -272,10 +272,6 @@
             </div>
             
             <div class="remember-forgot">
-                <div class="remember-me">
-                    <input type="checkbox" id="remember">
-                    <label for="remember">Recordarme</label>
-                </div>
                 <div class="forgot-password">
                     <a href="#">¿Olvidaste tu contraseña?</a>
                 </div>
@@ -290,66 +286,95 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             const loginForm = document.getElementById('loginForm');
             const togglePassword = document.getElementById('togglePassword');
             const passwordInput = document.getElementById('password');
-            
-            // Toggle password visibility
-            togglePassword.addEventListener('click', function() {
-                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-                passwordInput.setAttribute('type', type);
-                this.textContent = type === 'password' ? '👁️' : '👁️‍🗨️';
+
+            // 👁️ Toggle de visibilidad
+            togglePassword.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.textContent = type === 'password' ? '👁️' : '👁️‍🗨️';
             });
-            
-            // Form validation
-            loginForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                const email = document.getElementById('email').value;
-                const password = document.getElementById('password').value;
-                let isValid = true;
-                
-                // Reset error messages
-                document.querySelectorAll('.error-message').forEach(el => {
-                    el.style.display = 'none';
+
+            // ✅ Validación y lógica de inicio de sesión
+            loginForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            let isValid = true;
+
+            // Ocultar errores anteriores
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            // Validar email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                document.getElementById('email-error').style.display = 'block';
+                isValid = false;
+            }
+
+            // Validar password
+            if (password.length < 6) {
+                document.getElementById('password-error').style.display = 'block';
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // 👇 Aquí viene la parte de rol y redirección
+            try {
+                // Dentro del loginForm.addEventListener('submit', async function (e) { ... }
+
+                const response = await fetch('http://localhost:3000/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ correo: email, contrasena: password })  // ⚠️ Cambiado "password" por "contrasena"
                 });
-                
-                // Email validation
-                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (!emailRegex.test(email)) {
-                    document.getElementById('email-error').style.display = 'block';
-                    isValid = false;
+
+                if (!response.ok) {
+                alert('Correo o contraseña incorrectos.');
+                return;
                 }
-                
-                // Password validation
-                if (password.length < 6) {
-                    document.getElementById('password-error').style.display = 'block';
-                    isValid = false;
+
+                const data = await response.json();
+                const rol = data.rol.toLowerCase();
+
+                switch (rol) {
+                case 'estudiante':
+                    window.location.href = '/inicio_estudiantes.html';
+                    break;
+                case 'profesor':
+                    window.location.href = '/inicio_docentes.html';
+                    break;
+                case 'administrador':
+                    window.location.href = '/inicio_administradores.html';
+                    break;
+                default:
+                    alert('Rol no reconocido.');
                 }
-                
-                // If all valid, simulate login
-                if (isValid) {
-                    // Simulate API call
-                    console.log('Datos válidos:', { email, password });
-                    
-                    // Show success
-                    alert('¡Inicio de sesión exitoso! Redirigiendo...');
-                    
-                    // Here you would typically redirect or perform actual login
-                    // window.location.href = '/dashboard';
-                }
+            } catch (error) {
+                console.error('Error al conectar con el servidor:', error);
+                alert('Error de conexión con el servidor.');
+            }
             });
-            
-            // Input error clearing
-            document.getElementById('email').addEventListener('input', function() {
-                document.getElementById('email-error').style.display = 'none';
+
+            // Limpiar errores al escribir
+            document.getElementById('email').addEventListener('input', function () {
+            document.getElementById('email-error').style.display = 'none';
             });
-            
-            document.getElementById('password').addEventListener('input', function() {
-                document.getElementById('password-error').style.display = 'none';
+
+            document.getElementById('password').addEventListener('input', function () {
+            document.getElementById('password-error').style.display = 'none';
             });
         });
     </script>
+
 </body>
 </html>
